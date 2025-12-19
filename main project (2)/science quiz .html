@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Science Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1d2671, #c33764);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.quiz {
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+#progress {
+    font-size: 14px;
+    color: #666;
+}
+
+.question {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+.option {
+    padding: 12px;
+    margin: 10px 0;
+    background: #f2f2f2;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background: #e0e0e0;
+    transform: scale(1.03);
+}
+
+.correct {
+    background: #c8f7c5;
+}
+
+.wrong {
+    background: #f7c5c5;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+#score {
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz">
+    <h1>🧪 Science Quiz</h1>
+    <div id="progress"></div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <button id="next" class="hidden">Next</button>
+    <button id="restart" class="hidden">Restart</button>
+    <div id="score"></div>
+</div>
+
+<script>
+const quizData = [
+    { question: "What planet is known as the Red Planet?", options: ["Earth","Mars","Jupiter","Venus"], answer: 1 },
+    { question: "What gas do plants absorb?", options: ["Oxygen","Hydrogen","Carbon Dioxide","Nitrogen"], answer: 2 },
+    { question: "What is the boiling point of water?", options: ["50°C","100°C","150°C","200°C"], answer: 1 },
+    { question: "Which organ pumps blood?", options: ["Brain","Lungs","Heart","Liver"], answer: 2 },
+    { question: "What force pulls objects to Earth?", options: ["Magnetism","Friction","Gravity","Electricity"], answer: 2 },
+    { question: "Which part of the plant makes food?", options: ["Root","Stem","Leaf","Flower"], answer: 2 },
+    { question: "What is the nearest star to Earth?", options: ["Moon","Sun","Mars","Alpha Centauri"], answer: 1 },
+    { question: "Which gas is essential for breathing?", options: ["Carbon Dioxide","Nitrogen","Oxygen","Hydrogen"], answer: 2 },
+    { question: "How many bones are in the human body?", options: ["206","201","210","196"], answer: 0 },
+    { question: "Which sense organ is used to hear?", options: ["Eyes","Nose","Ears","Skin"], answer: 2 },
+    { question: "What energy comes from the Sun?", options: ["Sound","Solar","Mechanical","Nuclear"], answer: 1 },
+    { question: "Which vitamin do we get from sunlight?", options: ["A","B","C","D"], answer: 3 },
+    { question: "King of the jungle?", options: ["Tiger","Elephant","Lion","Leopard"], answer: 2 },
+    { question: "Animals that eat plants only?", options: ["Carnivores","Omnivores","Herbivores","Insectivores"], answer: 2 },
+    { question: "Which object floats on water?", options: ["Stone","Nail","Wood","Coin"], answer: 2 }
+];
+
+let index = 0;
+let score = 0;
+
+const question = document.getElementById("question");
+const options = document.getElementById("options");
+const next = document.getElementById("next");
+const restart = document.getElementById("restart");
+const scoreText = document.getElementById("score");
+const progress = document.getElementById("progress");
+
+function load() {
+    options.innerHTML = "";
+    next.classList.add("hidden");
+    progress.textContent = `Question ${index + 1} of ${quizData.length}`;
+    question.textContent = quizData[index].question;
+
+    quizData[index].options.forEach((opt, i) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = opt;
+        div.onclick = () => check(div, i);
+        options.appendChild(div);
+    });
+}
+
+function check(selected, i) {
+    const correct = quizData[index].answer;
+    document.querySelectorAll(".option").forEach(o => o.onclick = null);
+
+    if (i === correct) {
+        selected.classList.add("correct");
+        score++;
+    } else {
+        selected.classList.add("wrong");
+        options.children[correct].classList.add("correct");
+    }
+    scoreText.textContent = "Score: " + score;
+    next.classList.remove("hidden");
+}
+
+next.onclick = () => {
+    index++;
+    if (index < quizData.length) load();
+    else finish();
+};
+
+function finish() {
+    question.textContent = "Quiz Completed 🎉";
+    options.innerHTML = "";
+    progress.textContent = "";
+    scoreText.textContent = `Final Score: ${score}/${quizData.length}`;
+    next.classList.add("hidden");
+    restart.classList.remove("hidden");
+}
+
+restart.onclick = () => {
+    index = 0;
+    score = 0;
+    restart.classList.add("hidden");
+    scoreText.textContent = "";
+    load();
+};
+
+load();
+</script>
+
+</body>
+</html>

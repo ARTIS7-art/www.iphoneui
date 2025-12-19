@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ball Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-family: Arial, sans-serif;
+        color: white;
+    }
+
+    canvas {
+        background: #000;
+        border: 3px solid #fff;
+    }
+
+    #info {
+        position: absolute;
+        top: 20px;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+
+<div id="info">Score: <span id="score">0</span></div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let score = 0;
+    let gameOver = false;
+
+    // Player Ball
+    const player = {
+        x: canvas.width / 2,
+        y: canvas.height - 30,
+        radius: 15,
+        speed: 5
+    };
+
+    // Enemy Balls
+    let enemies = [];
+
+    function createEnemy() {
+        enemies.push({
+            x: Math.random() * (canvas.width - 20) + 10,
+            y: -20,
+            radius: 10,
+            speed: Math.random() * 3 + 2
+        });
+    }
+
+    // Controls
+    let left = false;
+    let right = false;
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft") left = true;
+        if (e.key === "ArrowRight") right = true;
+    });
+
+    document.addEventListener("keyup", e => {
+        if (e.key === "ArrowLeft") left = false;
+        if (e.key === "ArrowRight") right = false;
+    });
+
+    function collision(a, b) {
+        let dx = a.x - b.x;
+        let dy = a.y - b.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        return distance < a.radius + b.radius;
+    }
+
+    function update() {
+        if (gameOver) return;
+
+        if (left && player.x > player.radius) {
+            player.x -= player.speed;
+        }
+        if (right && player.x < canvas.width - player.radius) {
+            player.x += player.speed;
+        }
+
+        enemies.forEach((enemy, index) => {
+            enemy.y += enemy.speed;
+
+            if (collision(player, enemy)) {
+                gameOver = true;
+            }
+
+            if (enemy.y > canvas.height + enemy.radius) {
+                enemies.splice(index, 1);
+                score++;
+                document.getElementById("score").innerText = score;
+            }
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Player
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "lime";
+        ctx.fill();
+
+        // Enemies
+        enemies.forEach(enemy => {
+            ctx.beginPath();
+            ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+            ctx.fillStyle = "red";
+            ctx.fill();
+        });
+
+        if (gameOver) {
+            ctx.fillStyle = "cyan";
+            ctx.font = "30px Arial";
+            ctx.fillText("GAME OVER", 90, 280);
+            ctx.font = "18px Arial";
+            ctx.fillText("press f5 to play again", 105, 320);
+        }
+    }
+
+    function gameLoop() {
+        update();
+        draw();
+        requestAnimationFrame(gameLoop);
+    }
+
+    setInterval(createEnemy, 1000);
+    gameLoop();
+</script>
+
+</body>
+</html>
